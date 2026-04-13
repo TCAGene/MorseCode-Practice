@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CW 拍发练习</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #eee;
+  font-family: 'Fira Code', Consolas, 'Courier New', monospace;
+  font-variant-numeric: slashed-zero;
+  user-select: none;
+}
+
+/* ── Splash Screen ── */
+#splash-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #0d1b2a 100%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem;
+}
+
+#splash-screen.hidden {
+  display: none;
+}
+
+.splash-content {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  min-height: min-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.splash-center {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  animation: fadeInUp 1s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Wave animation */
+.wave-container {
+  position: relative;
+  width: clamp(150px, 30vw, 200px);
+  height: clamp(45px, 10vw, 60px);
+  margin: 0 auto 1rem;
+}
+
+.wave-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.wave-path {
+  fill: none;
+  stroke: #7ec8e3;
+  stroke-width: 2;
+  stroke-linecap: round;
+  animation: waveMove 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px #7ec8e3);
+}
+
+@keyframes waveMove {
+  0%, 100% {
+    d: path("M0,30 Q10,10 20,30 T40,30 T60,30 T80,30 T100,30 T120,30 T140,30 T160,30 T180,30 T200,30");
+  }
+  50% {
+    d: path("M0,30 Q10,50 20,30 T40,30 T60,30 T80,30 T100,30 T120,30 T140,30 T160,30 T180,30 T200,30");
+  }
+}
+
+.wave-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 180px;
+  height: 40px;
+  background: radial-gradient(ellipse, rgba(126, 200, 227, 0.3) 0%, transparent 70%);
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.splash-title {
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  color: #fff;
+  text-shadow: 0 0 20px rgba(126, 200, 227, 0.8), 0 0 40px rgba(126, 200, 227, 0.4);
+  letter-spacing: 0.15em;
+  margin-bottom: 0.5rem;
+  animation: titleGlow 3s ease-in-out infinite;
+}
+
+@keyframes titleGlow {
+  0%, 100% { text-shadow: 0 0 20px rgba(126, 200, 227, 0.8), 0 0 40px rgba(126, 200, 227, 0.4); }
+  50% { text-shadow: 0 0 30px rgba(126, 200, 227, 1), 0 0 60px rgba(126, 200, 227, 0.6), 0 0 80px rgba(126, 200, 227, 0.3); }
+}
+
+.splash-subtitle {
+  font-size: clamp(0.7rem, 2vw, 0.9rem);
+  color: #7ec8e3;
+  letter-spacing: 0.2em;
+  opacity: 0.8;
+}
+
+/* Morse reference table */
+.splash-morse-display {
+  margin: 1.5rem auto;
+  padding: clamp(0.8rem, 3vw, 1.5rem);
+  background: rgba(15, 52, 96, 0.5);
+  border: 1px solid rgba(126, 200, 227, 0.3);
+  border-radius: 12px;
+  animation: borderGlow 3s ease-in-out infinite;
+  width: 100%;
+  max-width: 700px;
+  box-sizing: border-box;
+}
+
+@keyframes borderGlow {
+  0%, 100% { border-color: rgba(126, 200, 227, 0.3); box-shadow: 0 0 15px rgba(126, 200, 227, 0.15); }
+  50% { border-color: rgba(126, 200, 227, 0.6); box-shadow: 0 0 30px rgba(126, 200, 227, 0.25); }
+}
+
+.morse-ref-title {
+  text-align: center;
+  font-size: clamp(0.8rem, 2.5vw, 1rem);
+  color: #7ec8e3;
+  margin-bottom: 1rem;
+  letter-spacing: 0.2em;
+}
+
+.morse-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.4rem 0.8rem;
+}
+
+@media (max-width: 600px) {
+  .morse-ref-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 400px) {
+  .morse-ref-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.morse-ref-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: clamp(0.7rem, 2vw, 0.85rem);
+  padding: 0.15rem 0;
+  border-bottom: 1px solid rgba(126, 200, 227, 0.1);
+  white-space: nowrap;
+}
+
+.morse-ref-char {
+  color: #fff;
+  font-weight: bold;
+  width: 1.2rem;
+  text-align: center;
+}
+
+.morse-ref-code {
+  color: #7ec8e3;
+  letter-spacing: 0.05em;
+  font-size: clamp(0.65rem, 1.8vw, 0.8rem);
+  animation: codeFlicker 2s ease-in-out infinite;
+  animation-delay: calc(var(--idx) * 0.1s);
+}
+
+@keyframes codeFlicker {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; text-shadow: 0 0 5px #7ec8e3; }
+}
+
+.morse-ref-item:hover .morse-ref-code {
+  color: #fff;
+  text-shadow: 0 0 8px #7ec8e3;
+}
+
+/* Key hint */
+.splash-key-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 2vw, 1rem);
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+
+.key-icon {
+  width: clamp(50px, 10vw, 70px);
+  height: clamp(38px, 7.5vw, 52px);
+  position: relative;
+  animation: keyPress 2s ease-in-out infinite;
+}
+
+@keyframes keyPress {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+.key-knob {
+  width: clamp(35px, 7vw, 50px);
+  height: clamp(35px, 7vw, 50px);
+  background: radial-gradient(circle at 30% 30%, #666, #333);
+  border-radius: 50%;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+}
+
+.key-base {
+  width: clamp(50px, 10vw, 70px);
+  height: 12px;
+  background: linear-gradient(to bottom, #444, #222);
+  border-radius: 3px;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.splash-key-hint p {
+  color: #888;
+  font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+  animation: fadeInOut 2s ease-in-out infinite;
+  margin: 0;
+}
+
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* Shortcuts */
+.splash-shortcuts {
+  color: #666;
+  font-size: clamp(0.7rem, 2vw, 0.85rem);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.splash-shortcuts kbd {
+  background: rgba(126, 200, 227, 0.2);
+  border: 1px solid rgba(126, 200, 227, 0.4);
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  margin: 0 0.2rem;
+  color: #7ec8e3;
+}
+
+/* Splash mode buttons */
+.splash-mode-buttons {
+  display: flex;
+  gap: clamp(0.4rem, 2vw, 0.75rem);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+
+.splash-mode-btn {
+  background: linear-gradient(180deg, rgba(26, 74, 128, 0.9) 0%, rgba(15, 52, 96, 0.9) 100%);
+  border: 2px solid rgba(126, 200, 227, 0.5);
+  border-radius: 10px;
+  color: #7ec8e3;
+  font-family: inherit;
+  font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+  padding: clamp(0.4rem, 1.5vw, 0.6rem) clamp(0.6rem, 2vw, 1rem);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), 0 0 20px rgba(126, 200, 227, 0.1);
+  white-space: nowrap;
+}
+
+.splash-mode-btn:hover {
+  border-color: #7ec8e3;
+  color: #fff;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 25px rgba(126, 200, 227, 0.4), 0 0 30px rgba(126, 200, 227, 0.2);
+  background: linear-gradient(180deg, rgba(36, 94, 158, 0.95) 0%, rgba(25, 72, 116, 0.95) 100%);
+}
+
+.splash-mode-btn:active {
+  transform: translateY(-1px);
+}
+
+/* Splash num-groups */
+.splash-num-groups {
+  margin: 1.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+  color: #7ec8e3;
+  font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+  flex-wrap: wrap;
+}
+
+.splash-num-groups input {
+  width: clamp(3rem, 8vw, 4rem);
+  padding: 0.4rem 0.5rem;
+  background: rgba(15, 52, 96, 0.8);
+  border: 1px solid rgba(126, 200, 227, 0.4);
+  border-radius: 4px;
+  color: #eee;
+  font-family: inherit;
+  font-size: clamp(0.8rem, 2.5vw, 0.95rem);
+  text-align: center;
+}
+
+/* Morse rain background */
+.morse-rain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.morse-char {
+  position: absolute;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  color: rgba(126, 200, 227, 0.12);
+  animation: morseFloat 10s linear infinite;
+  animation-delay: var(--delay);
+  left: var(--x);
+  top: -30px;
+}
+
+@keyframes morseFloat {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.25;
+  }
+  90% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateY(calc(100vh + 30px)) rotate(10deg);
+    opacity: 0;
+  }
+}
+
+/* ── Settings ── */
+#settings-panel {
+  padding: 1rem 1.5rem;
+  background: #16213e;
+  border-bottom: 1px solid #333;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+#settings-panel h1 {
+  font-size: 1.2rem;
+  color: #7ec8e3;
+  margin-right: 0.5rem;
+}
+
+.setting-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: #aaa;
+}
+
+.setting-group label { white-space: nowrap; }
+
+.setting-group input[type="number"] {
+  width: 4rem;
+  padding: 0.25rem 0.4rem;
+  background: #0f3460;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #eee;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+.setting-group select {
+  background: #0f3460;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #eee;
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.4rem;
+}
+
+/* ── Mode buttons ── */
+.mode-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.mode-btn {
+  background: linear-gradient(180deg, #1a4a80 0%, #0f3460 100%);
+  border: 2px solid #3a6a9e;
+  border-radius: 10px;
+  color: #7ec8e3;
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 100px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.mode-btn:hover {
+  border-color: #7ec8e3;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(126, 200, 227, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.mode-btn:active {
+  transform: translateY(0);
+  background: linear-gradient(180deg, #0f3460 0%, #0a2240 100%);
+}
+
+.mode-btn .btn-num {
+  font-size: 1.4rem;
+  font-weight: bold;
+  opacity: 0.8;
+}
+
+.mode-btn .btn-name {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+/* Practice mode title */
+.practice-mode-title {
+  flex-basis: 100%;
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  color: #7ec8e3;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #333;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Practice area ── */
+#practice-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: clamp(0.8rem, 3vw, 1.2rem) clamp(0.5rem, 3vw, 1.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(0.8rem, 2vw, 1.2rem) clamp(1rem, 4vw, 2rem);
+  align-content: flex-start;
+}
+
+.group {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.group.word-group {
+  margin-right: 1.5rem;
+}
+
+.group.row {
+  flex-basis: 100%;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.group.row .phrase-chars {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.group.row .phrase-meaning {
+  font-size: 0.85rem;
+  color: #7ec8e3;
+  padding-left: 0.3rem;
+  white-space: pre-wrap;
+}
+
+.char-cell {
+  width: 2.6rem;
+  height: 3.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  font-weight: bold;
+  border-bottom: 3px solid #444;
+  color: #ccc;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.char-cell.correct { color: #4caf50; border-color: #4caf50; }
+.char-cell.wrong   { color: #ef5350; border-color: #ef5350; }
+.char-cell.cursor  { border-color: #fff; animation: blink 0.8s step-end infinite; }
+.char-cell .cursor-letter { color: #fff; border-bottom: 2px solid #fff; }
+
+@keyframes blink {
+  0%, 100% { border-color: #fff; }
+  50%       { border-color: transparent; }
+}
+
+/* ── Stats panel ── */
+#stats-panel {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  flex: 1;
+}
+
+#stats-panel h2 { font-size: 1.6rem; color: #7ec8e3; }
+
+.stat-row {
+  font-size: 1.3rem;
+  display: flex;
+  gap: 1rem;
+}
+
+.stat-label { color: #aaa; }
+.stat-value { color: #fff; font-weight: bold; }
+
+#btn-restart {
+  margin-top: 1rem;
+  padding: 0.5rem 1.8rem;
+  background: #0f3460;
+  border: 2px solid #7ec8e3;
+  border-radius: 6px;
+  color: #7ec8e3;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+#btn-restart:hover { background: #1a4a80; }
+
+#btn-home {
+  margin-top: 1rem;
+  padding: 0.5rem 1.8rem;
+  background: #0f3460;
+  border: 2px solid #7ec8e3;
+  border-radius: 6px;
+  color: #7ec8e3;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+#btn-home:hover { background: #1a4a80; }
+
+/* ── Bottom area ── */
+#bottom-area {
+  flex-shrink: 0;
+  padding: 0 1rem 0.6rem;
+}
+
+#element-indicator {
+  text-align: center;
+  font-size: 1.8rem;
+  height: 2.4rem;
+  letter-spacing: 0.6rem;
+  color: #7ec8e3;
+  margin-bottom: 0.4rem;
+}
+
+#error-flash {
+  text-align: center;
+  font-size: 0.9rem;
+  height: 1.2rem;
+  color: #ef5350;
+  margin-bottom: 0.3rem;
+}
+
+#key-button {
+  width: 100%;
+  height: 160px;
+  border-radius: 14px;
+  background: #0f3460;
+  border: 3px solid #444;
+  color: #555;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: none;
+  transition: background 0.05s, border-color 0.05s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#key-button.active-session {
+  border-color: #7ec8e3;
+  color: #7ec8e3;
+}
+
+#key-button.pressed {
+  background: #1a4a80;
+  border-color: #aee;
+}
+
+#key-button.disabled-key {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#key-button.ready-key {
+  border-color: #4caf50;
+  color: #4caf50;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+  50%       { box-shadow: 0 0 0 8px rgba(76, 175, 80, 0); }
+}
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash-screen">
+  <div class="splash-content">
+    <div class="splash-morse-bg"></div>
+    <div class="splash-center">
+      <div class="splash-logo">
+        <div class="wave-container">
+          <svg viewBox="0 0 200 60" class="wave-svg">
+            <path class="wave-path" d="M0,30 Q10,10 20,30 T40,30 T60,30 T80,30 T100,30 T120,30 T140,30 T160,30 T180,30 T200,30" />
+          </svg>
+          <div class="wave-glow"></div>
+        </div>
+        <h1 class="splash-title">CW 拍发练习</h1>
+        <p class="splash-subtitle">AMATEUR RADIO MORSE CODE TRAINER</p>
+      </div>
+
+      <div class="splash-morse-display">
+        <div class="morse-ref-title">莫尔斯电码对照表</div>
+        <div class="morse-ref-grid">
+          <div class="morse-ref-item" style="--idx:1"><span class="morse-ref-char">A</span><span class="morse-ref-code">.-</span></div>
+          <div class="morse-ref-item" style="--idx:2"><span class="morse-ref-char">B</span><span class="morse-ref-code">-...</span></div>
+          <div class="morse-ref-item" style="--idx:3"><span class="morse-ref-char">C</span><span class="morse-ref-code">-.-.</span></div>
+          <div class="morse-ref-item" style="--idx:4"><span class="morse-ref-char">D</span><span class="morse-ref-code">-..</span></div>
+          <div class="morse-ref-item" style="--idx:5"><span class="morse-ref-char">E</span><span class="morse-ref-code">.</span></div>
+          <div class="morse-ref-item" style="--idx:6"><span class="morse-ref-char">F</span><span class="morse-ref-code">..-.</span></div>
+          <div class="morse-ref-item" style="--idx:7"><span class="morse-ref-char">G</span><span class="morse-ref-code">--.</span></div>
+          <div class="morse-ref-item" style="--idx:8"><span class="morse-ref-char">H</span><span class="morse-ref-code">....</span></div>
+          <div class="morse-ref-item" style="--idx:9"><span class="morse-ref-char">I</span><span class="morse-ref-code">..</span></div>
+          <div class="morse-ref-item" style="--idx:10"><span class="morse-ref-char">J</span><span class="morse-ref-code">.---</span></div>
+          <div class="morse-ref-item" style="--idx:11"><span class="morse-ref-char">K</span><span class="morse-ref-code">-.-</span></div>
+          <div class="morse-ref-item" style="--idx:12"><span class="morse-ref-char">L</span><span class="morse-ref-code">.-..</span></div>
+          <div class="morse-ref-item" style="--idx:13"><span class="morse-ref-char">M</span><span class="morse-ref-code">--</span></div>
+          <div class="morse-ref-item" style="--idx:14"><span class="morse-ref-char">N</span><span class="morse-ref-code">-.</span></div>
+          <div class="morse-ref-item" style="--idx:15"><span class="morse-ref-char">O</span><span class="morse-ref-code">---</span></div>
+          <div class="morse-ref-item" style="--idx:16"><span class="morse-ref-char">P</span><span class="morse-ref-code">.--.</span></div>
+          <div class="morse-ref-item" style="--idx:17"><span class="morse-ref-char">Q</span><span class="morse-ref-code">--.-</span></div>
+          <div class="morse-ref-item" style="--idx:18"><span class="morse-ref-char">R</span><span class="morse-ref-code">.-.</span></div>
+          <div class="morse-ref-item" style="--idx:19"><span class="morse-ref-char">S</span><span class="morse-ref-code">...</span></div>
+          <div class="morse-ref-item" style="--idx:20"><span class="morse-ref-char">T</span><span class="morse-ref-code">-</span></div>
+          <div class="morse-ref-item" style="--idx:21"><span class="morse-ref-char">U</span><span class="morse-ref-code">..-</span></div>
+          <div class="morse-ref-item" style="--idx:22"><span class="morse-ref-char">V</span><span class="morse-ref-code">...-</span></div>
+          <div class="morse-ref-item" style="--idx:23"><span class="morse-ref-char">W</span><span class="morse-ref-code">.--</span></div>
+          <div class="morse-ref-item" style="--idx:24"><span class="morse-ref-char">X</span><span class="morse-ref-code">-..-</span></div>
+          <div class="morse-ref-item" style="--idx:25"><span class="morse-ref-char">Y</span><span class="morse-ref-code">-.--</span></div>
+          <div class="morse-ref-item" style="--idx:26"><span class="morse-ref-char">Z</span><span class="morse-ref-code">--..</span></div>
+          <div class="morse-ref-item" style="--idx:27"><span class="morse-ref-char">0</span><span class="morse-ref-code">-----</span></div>
+          <div class="morse-ref-item" style="--idx:28"><span class="morse-ref-char">1</span><span class="morse-ref-code">.----</span></div>
+          <div class="morse-ref-item" style="--idx:29"><span class="morse-ref-char">2</span><span class="morse-ref-code">..---</span></div>
+          <div class="morse-ref-item" style="--idx:30"><span class="morse-ref-char">3</span><span class="morse-ref-code">...--</span></div>
+          <div class="morse-ref-item" style="--idx:31"><span class="morse-ref-char">4</span><span class="morse-ref-code">....-</span></div>
+          <div class="morse-ref-item" style="--idx:32"><span class="morse-ref-char">5</span><span class="morse-ref-code">.....</span></div>
+          <div class="morse-ref-item" style="--idx:33"><span class="morse-ref-char">6</span><span class="morse-ref-code">-....</span></div>
+          <div class="morse-ref-item" style="--idx:34"><span class="morse-ref-char">7</span><span class="morse-ref-code">--...</span></div>
+          <div class="morse-ref-item" style="--idx:35"><span class="morse-ref-char">8</span><span class="morse-ref-code">---..</span></div>
+          <div class="morse-ref-item" style="--idx:36"><span class="morse-ref-char">9</span><span class="morse-ref-code">----.</span></div>
+          <div class="morse-ref-item" style="--idx:37"><span class="morse-ref-char">.</span><span class="morse-ref-code">.-.-.-</span></div>
+          <div class="morse-ref-item" style="--idx:38"><span class="morse-ref-char">,</span><span class="morse-ref-code">--..--</span></div>
+          <div class="morse-ref-item" style="--idx:39"><span class="morse-ref-char">?</span><span class="morse-ref-code">..--..</span></div>
+          <div class="morse-ref-item" style="--idx:40"><span class="morse-ref-char">'</span><span class="morse-ref-code">.----.</span></div>
+          <div class="morse-ref-item" style="--idx:41"><span class="morse-ref-char">!</span><span class="morse-ref-code">-.-.--</span></div>
+          <div class="morse-ref-item" style="--idx:42"><span class="morse-ref-char">/</span><span class="morse-ref-code">-..-.</span></div>
+          <div class="morse-ref-item" style="--idx:43"><span class="morse-ref-char">(</span><span class="morse-ref-code">-.--.</span></div>
+          <div class="morse-ref-item" style="--idx:44"><span class="morse-ref-char">)</span><span class="morse-ref-code">-.--.-</span></div>
+          <div class="morse-ref-item" style="--idx:45"><span class="morse-ref-char">&</span><span class="morse-ref-code">.-...</span></div>
+          <div class="morse-ref-item" style="--idx:46"><span class="morse-ref-char">:</span><span class="morse-ref-code">---...</span></div>
+          <div class="morse-ref-item" style="--idx:47"><span class="morse-ref-char">;</span><span class="morse-ref-code">-.-.-.</span></div>
+          <div class="morse-ref-item" style="--idx:48"><span class="morse-ref-char">=</span><span class="morse-ref-code">-...-</span></div>
+          <div class="morse-ref-item" style="--idx:49"><span class="morse-ref-char">+</span><span class="morse-ref-code">.-.-.</span></div>
+          <div class="morse-ref-item" style="--idx:50"><span class="morse-ref-char">-</span><span class="morse-ref-code">-....-</span></div>
+          <div class="morse-ref-item" style="--idx:51"><span class="morse-ref-char">_</span><span class="morse-ref-code">..--.-</span></div>
+          <div class="morse-ref-item" style="--idx:52"><span class="morse-ref-char">"</span><span class="morse-ref-code">.-..-.</span></div>
+          <div class="morse-ref-item" style="--idx:53"><span class="morse-ref-char">$</span><span class="morse-ref-code">...-..-</span></div>
+          <div class="morse-ref-item" style="--idx:54"><span class="morse-ref-char">@</span><span class="morse-ref-code">.--.-.</span></div>
+        </div>
+      </div>
+
+      <div class="splash-key-hint">
+        <div class="key-icon">
+          <div class="key-knob"></div>
+          <div class="key-base"></div>
+        </div>
+        <p>按空格开始</p>
+        <div class="splash-shortcuts">
+          <span>或按</span>
+          <kbd>1-5</kbd>
+          <span>选择模式</span>
+        </div>
+      </div>
+
+      <div class="splash-mode-buttons">
+        <button class="splash-mode-btn" data-mode="random">1 随机字符</button>
+        <button class="splash-mode-btn" data-mode="callsign">2 呼号</button>
+        <button class="splash-mode-btn" data-mode="qphrase">3 Q短语</button>
+        <button class="splash-mode-btn" data-mode="sentence">4 CW语句</button>
+        <button class="splash-mode-btn" data-mode="prose">5 短文</button>
+      </div>
+
+      <div class="splash-num-groups">
+        <label for="splash-num-groups">组数:</label>
+        <input type="number" id="splash-num-groups" value="5" min="1" max="50">
+      </div>
+    </div>
+
+    <div class="morse-rain">
+      <span class="morse-char" style="--delay:0s;--x:5%;">.</span>
+      <span class="morse-char" style="--delay:0.5s;--x:15%;">-</span>
+      <span class="morse-char" style="--delay:1.2s;--x:25%;">·</span>
+      <span class="morse-char" style="--delay:2s;--x:35%;">−−</span>
+      <span class="morse-char" style="--delay:0.8s;--x:45%;">·</span>
+      <span class="morse-char" style="--delay:1.5s;--x:55%;">-</span>
+      <span class="morse-char" style="--delay:2.5s;--x:65%;">··</span>
+      <span class="morse-char" style="--delay:0.3s;--x:75%;">−</span>
+      <span class="morse-char" style="--delay:1.8s;--x:85%;">· ·</span>
+      <span class="morse-char" style="--delay:3s;--x:95%;">−−−</span>
+    </div>
+  </div>
+</div>
+
+<div id="settings-panel">
+  <h1>CW 拍发练习</h1>
+
+  <div class="setting-group">
+    <label for="num-groups">组数</label>
+    <input type="number" id="num-groups" value="5" min="1" max="50">
+  </div>
+
+  <div class="mode-buttons">
+    <button class="mode-btn" data-mode="random"><span class="btn-num">1</span><span class="btn-name">随机字符</span></button>
+    <button class="mode-btn" data-mode="callsign"><span class="btn-num">2</span><span class="btn-name">呼号</span></button>
+    <button class="mode-btn" data-mode="qphrase"><span class="btn-num">3</span><span class="btn-name">Q短语</span></button>
+    <button class="mode-btn" data-mode="sentence"><span class="btn-num">4</span><span class="btn-name">CW语句</span></button>
+    <button class="mode-btn" data-mode="prose"><span class="btn-num">5</span><span class="btn-name">短文</span></button>
+  </div>
+</div>
+
+<div id="practice-area"></div>
+
+<div id="stats-panel">
+  <h2>练习完成</h2>
+  <div class="stat-row">
+    <span class="stat-label">字符总数</span>
+    <span class="stat-value" id="stat-total">—</span>
+  </div>
+  <div class="stat-row">
+    <span class="stat-label">准确率</span>
+    <span class="stat-value" id="stat-accuracy">—</span>
+  </div>
+  <div class="stat-row">
+    <span class="stat-label">总用时</span>
+    <span class="stat-value" id="stat-time">—</span>
+  </div>
+  <div class="stat-row">
+    <span class="stat-label">错误次数</span>
+    <span class="stat-value" id="stat-errors">—</span>
+  </div>
+  <div class="stat-row">
+    <span class="stat-label">速度</span>
+    <span class="stat-value" id="stat-wpm">—</span>
+  </div>
+  <button id="btn-restart" style="display:none">重新开始</button>
+  <button id="btn-home">返回主页</button>
+</div>
+
+<div id="bottom-area">
+  <div id="element-indicator"></div>
+  <div id="error-flash"></div>
+  <div id="key-button" class="ready-key">鼠标点击/空格 随机开始</div>
+</div>
+
+<script>
+// ── Audio (Web Audio API) ──
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function startTone() {
+  const doStart = () => {
+    if (pressStart === null) return;
+    toneOsc = audioCtx.createOscillator();
+    toneGain = audioCtx.createGain();
+    toneOsc.type = 'sine';
+    toneOsc.frequency.value = 700;
+    toneGain.gain.setValueAtTime(0, audioCtx.currentTime);
+    toneGain.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + 0.005);
+    toneOsc.connect(toneGain);
+    toneGain.connect(audioCtx.destination);
+    toneOsc.start();
+  };
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().then(doStart);
+  } else {
+    doStart();
+  }
+}
+
+function stopTone() {
+  if (!toneOsc) return;
+  toneGain.gain.setValueAtTime(toneGain.gain.value, audioCtx.currentTime);
+  toneGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.008);
+  toneOsc.stop(audioCtx.currentTime + 0.01);
+  toneOsc = null; toneGain = null;
+}
+
+function beep(freq, duration) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+  gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+let toneOsc = null, toneGain = null;
+
+// ── Morse dictionary ──
+const MORSE = {
+  A:'.-',   B:'-...', C:'-.-.', D:'-..', E:'.',
+  F:'..-.', G:'--.', H:'....', I:'..', J:'.---',
+  K:'-.-',  L:'.-..', M:'--', N:'-.', O:'---',
+  P:'.--.', Q:'--.-', R:'.-.', S:'...', T:'-',
+  U:'..-',  V:'...-', W:'.--', X:'-..-', Y:'-.--',
+  Z:'--..',
+  '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-',
+  '5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
+  // Punctuation
+  '.':'.-.-.-', ',':'--..--', '?':'..--..', "'":'.----.',
+  '!':'-.-.--', '/':'-..-.', '(':'-.--.', ')':'-.--.-',
+  '&':'.-...',  ':':'---...', ';':'-.-.-.', '=':'-...-',
+  '+':'.-.-.',  '-':'-....-', '_':'..--.-', '"':'.-..-.',
+  '$':'...-..-', '@':'.--.-.'
+};
+const MORSE_REVERSE = Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
+const CHARS = Object.keys(MORSE);
+const GROUP_SIZE = 5;
+
+// ── Content pools ──
+const Q_CODES = [
+  ['QRA','贵台名称是什么？'],['QRB','我台与贵台大约距离多少？'],['QRC','贵台账目由哪个机构结算？'],
+  ['QRD','贵台要去哪里？从哪里来？'],['QRE','贵台预计何时到达？'],['QRF','贵台正返回吗？'],
+  ['QRG','请告诉本台准确频率'],['QRH','本台频率是否漂移？'],['QRI','本台音调如何？'],
+  ['QRJ','贵台有多少电话要预约？'],['QRK','本台信号可懂度如何？'],['QRL','贵台忙吗？'],
+  ['QRM','本台正受到干扰'],['QRN','本台受静电干扰'],['QRO','请增加发射功率'],
+  ['QRP','请降低发射功率'],['QRQ','请加快发送速度'],['QRR','贵台准备好自动操作了吗？'],
+  ['QRS','请减慢发送速度'],['QRT','请停止发送'],['QRU','贵台有消息给本台吗？'],
+  ['QRV','贵台准备好了吗？'],['QRW','要通知贵台在...频率呼叫吗？'],['QRX','贵台何时再呼叫本台？'],
+  ['QRY','本台轮到第几位？'],['QRZ','谁在呼叫本台？'],
+  ['QSA','本台信号强度如何？'],['QSB','本台信号在衰落吗？'],['QSC','贵台是货船吗？'],
+  ['QSD','本台电键有缺陷吗？'],['QSG','要一次发...份电报吗？'],['QSH','贵台能用电向式设备归航吗？'],
+  ['QSI','本台无法在贵台发射期间插入'],['QSJ','至...的收费是多少？'],['QSK','本台能在发送期间插入吗？'],
+  ['QSL','确认收妥吗？'],['QSM','要重复上一份电报吗？'],['QSN','贵台在...频率听到本台了吗？'],
+  ['QSO','贵台能与...通信吗？'],['QSP','愿意免费中继至...吗？'],['QSQ','贵台船上有医生吗？'],
+  ['QSR','要重复呼叫吗？'],['QSS','贵台将使用什么工作频率？'],['QSU','要在此频率发送/回复吗？'],
+  ['QSV','要发送一串V吗？'],['QSW','贵台将在此频率发送吗？'],['QSX','贵台愿意在...听...吗？'],
+  ['QSY','要换到另一频率吗？'],['QSZ','要每个词发两遍吗？'],
+  ['QTA','要取消第...号电报吗？'],['QTB','贵台同意本台的字数统计吗？'],['QTC','贵台有多少份电报要发送？'],
+  ['QTE','贵台相对于本台的真方位角是多少？'],['QTF','贵台能通过测向站给出本台位置吗？'],
+  ['QTG','要发送两个短划/呼号吗？'],['QTH','贵台位置在哪里？'],['QTN','贵台何时离开？'],
+  ['QTO','贵台已离港吗？'],['QTP','贵台要进港吗？'],['QTQ','贵台能使用国际信号规则通信吗？'],
+  ['QTR','准确时间是多少？'],['QTS','要发送呼号调机吗？'],['QTU','贵台开放时间是什么？'],
+  ['QTV','要在...守听吗？'],['QTX','要保持开放吗？'],
+  ['QUA','有...的消息吗？'],['QUC','最后收到的电报号码是什么？'],['QUD','收到...的紧急信号了吗？'],
+  ['QUE','贵台能用...语通话吗？'],['QUF','收到...的遇难信号了吗？'],['QUG','贵台将被迫降落吗？'],
+  ['QUI','贵台导航灯正常吗？'],['QUJ','请指示至贵台的真方位'],['QUK','...处的海况如何？'],
+  ['QUL','在...处观测到的涌浪如何？'],['QUM','可以恢复正常工作吗？'],['QUN','请标明位置/航向/速度'],
+  ['QUP','请标明位置'],['QUQ','要将探照灯对准云层吗？'],['QUX','贵台有航行警告吗？'],
+  ['QUY','救生艇位置标记了吗？'],['QUZ','可以恢复限制性工作吗？']
+];
+
+const CW_SENTENCE_TEMPLATES = [
+  ['CQ CQ CQ DE {CALL} PSE K','普遍呼叫，这是{call}，请讲话'],
+  ['CQ CQ DE {CALL} PSE K','普遍呼叫，这是{call}，请讲话'],
+  ['{CALL} DE {CALL} K','{call}呼叫{call}，请通话'],
+  ['{CALL} DE {CALL} R R K','{call}呼叫{call}，收到收到，请通话'],
+  ['QRU?','你有消息给我吗？'],
+  ['QRL?','你忙吗？'],
+  ['QRZ?','谁在呼叫我？'],
+  ['QSL 73 TU','确认收妥，致意，感谢通话'],
+  ['QSL PSE','请确认收妥'],
+  ['QTH IS BEIJING','本台位置在北京'],
+  ['MY NAME IS MEI','我的名字是每'],
+  ['MY CALL IS {CALL}','我的呼号是{call}'],
+  ['RST IS 599','信号报告是599'],
+  ['HW COPY?','你抄到吗？'],
+  ['CPY?','抄到吗？'],
+  ['AGN','再试'],
+  ['FB','很好'],
+  ['WX IS FINE HERE','这里天气很好'],
+  ['ANT IS A VERTICAL','天线是一根垂直天线'],
+  ['QRP FIVE WATTS','低功率5瓦'],
+  ['USING STRAIGHT KEY','使用直线电键'],
+  ['UR SIGS FIVE AND NINE','你的信号五九'],
+  ['QRS PSE','请慢发'],
+  ['QRQ PSE','请快发'],
+  ['{CALL} QRV','{call}已准备好'],
+  ['CL 73 SK','关机，致意，结束联络'],
+  ['GE GM GN','晚安，早安，晚安'],
+  ['GL','好运'],
+  ['KN','请勿打扰'],
+  ['BK','插入'],
+  ['AS','等待'],
+  ['N','不'],
+  ['Y','是'],
+  ['OK','好/明白'],
+  ['OM','先生（老手）'],
+  ['YL','女士'],
+  ['OP','操作员'],
+  ['NAME','姓名'],
+  ['QTH','位置'],
+  ['NW','现在'],
+  ['CQ TEST DE {CALL}','竞赛呼叫，这是{call}'],
+  ['73 DE {CALL}','{call}致意'],
+  ['TU','感谢通话']
+];
+
+const PROSE_PASSAGES = [
+  'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG. THIS SENTENCE CONTAINS EVERY LETTER OF THE ALPHABET. HAM RADIO OPERATORS USE IT FOR PRACTICE. KEEP TRAINING YOUR KEYING SKILLS EVERY DAY TO IMPROVE YOUR MORSE CODE SPEED AND ACCURACY.',
+  'AMATEUR RADIO IS A HOBBY USING DESIGNATED RADIO FREQUENCIES. IT IS ALSO KNOWN AS HAM RADIO. HAMS USE THEIR STATIONS TO COMMUNICATE WITH EACH OTHER NEAR AND FAR AWAY. THE FRIENDSHIP ON THE BANDS IS UNPARALLELED.',
+  'CQ CQ CQ DE BA1AK BA1AK THIS IS A GENERAL CALL. ANYONE PLEASE ANSWER ME. QSL VIA QRZ. I AM USING FIVE WATTS OF POWER WITH A SIMPLE ANTENNA SETUP. LOOKING FORWARD TO WORKING YOU ON THE BANDS.',
+  'WELL DONE IS BETTER THAN WELL SAID. PRACTICE MAKES PERFECT. KEEP TRAINING YOUR MORSE CODE SKILLS EVERY DAY. THE KEY TO SUCCESS IS CONSISTENCY AND DEDICATION. CW IS A SKILL THAT IMPROVES WITH REGULAR PRACTICE.',
+  'KEEP CALM AND CARRY ON. SUCCESS IS NOT FINAL AND FAILURE IS NOT FATAL. IT IS THE PERSEVERANCE THAT COUNTS. EVERY CHALLENGE IS A CHANCE TO GROW AND IMPROVE YOUR MORSE CODE PROFICIENCY AND SKILLS.',
+  'THE ONLY LIMIT TO OUR REALIZATION OF TOMORROW IS OUR DOUBTS OF TODAY. LET US MOVE FORWARD WITH STRONG WILL AND DETERMINATION TO ACHIEVE OUR GOALS ON THE HAM BANDS AND FREQUENCIES.',
+  'RADIO WAVES TRAVEL AT THE SPEED OF LIGHT. THEY BOUNCE OFF THE IONOSPHERE AND CAN GO AROUND THE WORLD. THIS IS WHY AMATEUR RADIO IS SO FASCINATING AND WONDERFUL FOR COMMUNICATION.',
+  'GOOD MORNING THIS IS BA1AK CALLING CQ ON TWENTY METERS. IS ANYONE ON THE BAND PLEASE RESPOND. I AM LOOKING FOR A FRIEND TO HAVE A NICE QSO TODAY. QTH IS BEIJING.',
+  'COPY THAT FINE BUSINESS. YOUR SIGNAL IS FIVE AND NINE HERE IN BEIJING. THE WEATHER IS FINE AND WARM. MANY THANKS FOR THE NICE QSO. IT WAS A PLEASURE WORKING YOU TODAY.',
+  'THIS IS A TEST TRANSMISSION. JUST CHECKING MY ANTENNA AND RADIO SETUP. SEEMS TO BE WORKING FINE TODAY. THE IONOSPHERE IS IN GOOD CONDITION THIS EVENING FOR DX.',
+  'CONGRATULATIONS ON YOUR NEW CALL SIGN. WELCOME TO THE WONDERFUL WORLD OF AMATEUR RADIO. THIS HOBBY WILL BRING YOU MANY HOURS OF FUN AND FRIENDSHIP THROUGH RADIO WAVES.',
+  'HAM RADIO OPERATORS HELP DURING NATURAL DISASTERS WHEN OTHER COMMUNICATIONS FAIL. THEY PROVIDE VITAL EMERGENCY COMMUNICATIONS FOR THEIR COMMUNITIES IN NEED OF ASSISTANCE.',
+  'KEEP PRACTICING EVERY DAY AND YOUR MORSE CODE SKILLS WILL IMPROVE STEADILY. THE KEY TO GOOD CW IS CONSISTENT TIMING AND CAREFUL ATTENTION TO CHARACTER SPACING IN YOUR SENDING.',
+  'ANTENNA HEIGHT IS VERY IMPORTANT FOR SUCCESSFUL LONG DISTANCE COMMUNICATIONS. A GOOD ANTENNA CAN MAKE A BIG DIFFERENCE IN YOUR ABILITY TO WORK DX STATIONS AROUND THE WORLD.',
+  'DX CLUSTER SHOWS SOME GOOD OPENINGS TO EUROPE THIS EVENING. GIVE IT A TRY IF YOU HAVE A GOOD ANTENNA. QRP EQUIPMENT CAN REACH ALL CORNERS OF THE GLOBE WITH PROPER CONDITIONS.',
+  'THE ATMOSPHERE OF FRIENDSHIP IN AMATEUR RADIO IS WHAT MAKES IT SO SPECIAL. HAMS FROM ALL OVER THE WORLD CAN COMMUNICATE AND SHARE THEIR EXPERIENCES AND KNOWLEDGE TOGETHER.',
+  'SATELLITE PASSES PROVIDE EXCITING OPPORTUNITIES FOR VHF AND UHF CONTACTS. AMATEUR SATELLITES ORBIT THE EARTH AND OFFER UNIQUE COMMUNICATION POSSIBILITIES FOR ALL HAMS TO ENJOY.',
+  'FIELD DAY IS THE MOST POPULAR AMATEUR RADIO EVENT IN NORTH AMERICA EACH YEAR. HAMS SET UP EMERGENCY STATIONS TO PRACTICE THEIR SKILLS AND HAVE FUN COMPETING WITH EACH OTHER.',
+  'BAUDOT AND RTTY ARE POPULAR DIGITAL MODES BESIDES CW ON HF BANDS. DIGITAL COMMUNICATION ALLOWS HAMS TO SEND TEXT OVER RADIO WITH SIMPLE EQUIPMENT AND A COMPUTER.',
+  'A GOOD STRAIGHT KEY IS ALL YOU NEED TO START ENJOYING CW CONTACTS. MANY HAMS PREFER THE TRADITIONAL HAND KEY FOR ITS SIMPLICITY AND SENTIMENTAL VALUE IN MODERN AGE.',
+  'MANY HAMS COLLECT QSL CARDS FROM ALL THEIR CONTACTS AROUND THE WORLD. THESE CARDS ARE A TANGIBLE REMINDER OF FRIENDSHIPS MADE THROUGH RADIO.',
+  'THE IONOSPHERE IS IN GOOD CONDITION TONIGHT. SIGNALS ARE TRAVELING FAR BEYOND THE HORIZON. DX CONDITIONS ARE EXCELLENT FOR WORKING DISTANT STATIONS.',
+  'FIFTEEN TO TWENTY WPM IS A GOOD STARTING SPEED FOR MAKING REAL CONTACTS ON THE AIR. PRACTICE REGULARLY TO IMPROVE YOUR SPEED AND ACCURACY.',
+  'SEASONED OPERATORS CAN IDENTIFY MANY STATIONS JUST BY THEIR SENDING STYLE AND FIST. EACH OPERATOR HAS A UNIQUE RHYTHM THAT BECOMES RECOGNIZABLE OVER TIME.',
+  'YOUR SIGNAL IS FIVE AND NINE HERE. THE WEATHER IS SUNNY AND TWENTY DEGREES. MANY THANKS FOR THE NICE QSO. PLEASE QRS SLOWLY NEXT TIME.',
+  'MY QTH IS BEIJING AND MY NAME IS LIU. I HAVE BEEN A HAM RADIO OPERATOR FOR TEN YEARS NOW. CW IS MY FAVORITE MODE OF COMMUNICATION.',
+  'QRP FIVE WATTS IS ALL I NEED TO WORK THE WORLD. GOOD ANTENNAS AND FAVORABLE BAND CONDITIONS CAN MAKE DX CONTACTS POSSIBLE WITH LOW POWER.',
+  'USING A VERTICAL ANTENNA FOR MY STATION. IT IS SIMPLE TO BUILD AND WORKS WELL ON MULTIPLE BANDS. MANY HAMS USE SIMILAR SETUPS FOR PORTABLE OPERATIONS.',
+  'THIS IS BA1AK TESTING MY NEW RADIO. THE RECEIVER IS VERY SENSITIVE AND THE TRANSMITTER IS CLEAN. LOOKING FORWARD TO MAKING MORE CONTACTS.',
+  'CONGRATULATIONS ON MAKING YOUR FIRST DX CONTACT. KEEP PRACTICING AND YOU WILL SOON BE ABLE TO WORK STATIONS ALL OVER THE WORLD ON CW.',
+  'THE KEY TO GOOD CW IS RHYTHM AND TIMING. DOT DOT DOT DAS DAS DAS DOT DOT DOT. EACH CHARACTER HAS ITS OWN UNIQUE PATTERN AND LENGTH.',
+  'I ENJOY WORKING DX STATIONS ON THE TWENTY METER BAND. THE CONDITIONS ARE USUALLY GOOD DURING THE DAYTIME HOURS ESPECIALLY IN WINTER.',
+  'CQ CQ CQ DE VR2ABC VR2ABC THIS IS A CALLING ANY STATION PLEASE STAND BY. LOOKING FOR DX CONTACTS ON TWENTY METERS SSB MODE.',
+  'THE SUN IS THE PRIMARY SOURCE OF IONOSPHERIC PROPAGATION. SUNSPOT ACTIVITY AFFECTS RADIO WAVES AND DETERMINES WHICH BANDS ARE OPEN AT ANY GIVEN TIME.',
+  'MANY AMATEUR RADIO SATELLITES ORBIT THE EARTH. THEY PROVIDE VOICE AND DATA COMMUNICATION CAPABILITIES FOR HAMS WITH SIMPLE EQUIPMENT.',
+  'A DIPOL ANTENNA IS ONE OF THE SIMPLEST AND MOST EFFECTIVE ANTENNAS FOR HF BANDS. IT IS EASY TO BUILD AND OFFERS GOOD PERFORMANCE ON MULTIPLE FREQUENCIES.',
+  'I LIKE TO OPERATE QRP BECAUSE IT IS A CHALLENGE. FIVE WATTS OR LESS CAN REACH ALL CORNERS OF THE GLOBE UNDER THE RIGHT CONDITIONS.',
+  'CW IS THE MOST EFFICIENT MODE FOR WEAK SIGNAL COMMUNICATION. A GOOD CW OPERATOR CAN COPY SIGNALS MUCH WEAKER THAN THOSE REQUIRED FOR VOICE.',
+  'THE INTERNATIONAL SPACE STATION HAS AN AMATEUR RADIO STATION ABOARD. ASTRONAUTS OFTEN TALK TO HAMS ON EARTH USING HAM RADIO EQUIPMENT.',
+  'MANY HAMS BUILD THEIR OWN EQUIPMENT. HOME BREWING IS A GREAT WAY TO LEARN ABOUT ELECTRONICS AND SAVE MONEY WHILE HAVING FUN.',
+  'DURING EMERGENCIES AMATEUR RADIO OPERATORS PROVIDE COMMUNICATIONS WHEN PHONE LINES AND INTERNET ARE DOWN. THIS IS ONE OF THE MOST IMPORTANT ROLES OF HAMS.',
+  'THE WORLD AMATEUR RADIO DAY IS CELEBRATED EVERY YEAR ON APRIL EIGHTEENTH. HAMS ALL OVER THE WORLD TAKE PART IN SPECIAL EVENTS AND ACTIVITIES.',
+  'I PREFER USING A STRAIGHT KEY FOR CW OPERATIONS. THE TANGIBLE FEEDBACK OF THE KEY MAKES SENDING MORE ENJOYABLE AND PERSONAL.',
+  'DX EXPEDITIONS GO TO REMOTE PARTS OF THE WORLD TO ACTIVATE RARE COUNTRIES. HAMS WORK THESE EXPEDITIONS TO COLLECT QSL CARDS AND CONFIRM CONTACTS.',
+  'REVERSE BEACON NETWORK IS A SYSTEM THAT MONITORS DX CLUSTER SPOTS. YOU CAN SEE WHEN YOUR OWN SIGNAL IS BEING HEARD BY RECEIVERS AROUND THE WORLD.',
+  'AMATEUR RADIO IS A HOBBY THAT COMBINES TECHNOLOGY FRIENDSHIP AND PUBLIC SERVICE. IT OFFERS SOMETHING FOR EVERYONE REGARDLESS OF AGE OR BACKGROUND.',
+  'THE FOLDED DIPOLE ANTENNA IS POPULAR FOR RECEIVING MEDIUM WAVE BROADCASTS. ITS UNUSUAL DESIGN OFFERS GOOD PERFORMANCE IN A COMPACT FORM FACTOR.',
+  'I OFTEN USE A PORTABLE ANTENNA FOR SOTA ACTIVATIONS. SUMMIT ON THE AIR PROGRAMS ENCOURAGE HAMS TO OPERATE FROM MOUNTAINS AND HILLS.',
+  'VHF AND UHF BANDS ARE GREAT FOR LOCAL COMMUNICATIONS. REPEATERS EXTEND THE RANGE OF VHF SIGNALS MAKING IT POSSIBLE TO TALK ACROSS GREAT DISTANCES.',
+  'FT8 AND FT4 ARE POPULAR DIGITAL MODES THAT USE COMPUTER DECODING. EVEN WEAK SIGNALS CAN BE COPIED MAKING DX CONTACTS POSSIBLE WITH LOW POWER.',
+  'THE ELEMER HALL EFFECT IS USED IN SOME SOLID STATE AMPLIFIERS. IT ALLOWS EFFICIENT AMPLIFICATION OF RADIO FREQUENCY SIGNALS WITHOUT EXCESSIVE HEAT.',
+  'I ENJOY COLLECTING VINTAGE TRANSCEIVERS FROM THE GOLDEN AGE OF AMATEUR RADIO. OLD EQUIPMENT HAS CHARACTER AND HISTORY BEHIND EACH DESIGN.',
+  'WSPR IS A WEAK SIGNAL PROPAGATION REPORTER MODE. IT ALLOWS HAMS TO MONITOR THEIR SIGNAL PROPAGATION WORLDWIDE WITH MINIMAL POWER.',
+  'THE ANTENNA TUNER MATCHES YOUR TRANSMITTER TO THE ANTENNA. A GOOD TUNER CAN MAKE ALMOST ANY ANTENNA EFFICIENT ON MULTIPLE BANDS.',
+  'MANY CONTESTS TAKE PLACE THROUGHOUT THE YEAR. OPERATORS COMPETE TO MAKE AS MANY CONTACTS AS POSSIBLE IN A LIMITED TIME PERIOD.',
+  'CQ WW DX CONTEST IS THE BIGGEST AMATEUR RADIO COMPETITION. THOUSANDS OF HAMS PARTICIPATE EACH YEAR TO WORK AS MANY STATIONS AS POSSIBLE.',
+  'A VERTICAL ANTENNA IS GREAT FOR LIMITED SPACES. IT DOES NOT REQUIRE A LARGE GARDEN AND CAN PROVIDE GOOD OMNIDIRECTIONAL COVERAGE ON MULTIPLE BANDS.',
+  'I SOMETIMES OPERATE FROM MY CAR USING A MOBILE ANTENNA. VHF AND UHF ARE PERFECT FOR MOBILE OPERATIONS WHILE TRAVELING.',
+  'THE END FED HALFWAVE ANTENNA IS POPULAR FOR PORTABLE OPERATIONS. IT IS SIMPLE TO CONSTRUCT AND DOES NOT REQUIRE A GROUND PLANE OR RADIALS.',
+  'PSK31 IS A REAL TIME DIGITAL MODE FOR DEBITING TEXT. ITS NARROW BANDWIDTH MAKES IT EFFICIENT AND ABLE TO COPY WEAK SIGNALS.',
+  'AMATEUR RADIO EXAM IS NOT DIFFICULT FOR MOST PEOPLE. STUDY THE QUESTION POOL THOROUGHLY AND YOU SHOULD PASS WITHOUT MUCH TROUBLE.',
+  'THE YAGI ANTENNA IS A DIRECTIONAL ANTENNA USED FOR DX WORKING. ITS GAIN AND FRONT TO BACK RATIO MAKE IT POPULAR FOR CONTEST AND DXING.',
+  'I OFTEN WORK STATIONS ON SEVENTEEN METERS DURING THE DAYTIME. THIS BAND OFFERS GOOD DX POSSIBILITIES WITHOUT THE NOISE OF LOWER FREQUENCIES.',
+  'CW GETS THROUGH WHEN OTHER MODES CANNOT. DURING POOR CONDITIONS CW IS THE MODE OF CHOICE FOR MAKING RELIABLE CONTACTS.',
+  'THE INTERNATIONAL TELEGRAPH ALPHABET WAS DEVELOPED IN THE NINETEENTH CENTURY. IT REMAINS THE FOUNDATION OF MORSE CODE COMMUNICATION TODAY.',
+  'I LIKE TO SEND QSL CARDS VIA THE BUREAU BECAUSE IT IS ECONOMICAL. THE BUREAU SYSTEM ALLOWS HAMS TO EXCHANGE CARDS IN BULK.',
+  'AMATEUR RADIO IS A GREAT WAY TO MEET PEOPLE FROM DIFFERENT CULTURES. LANGUAGE BARriers ARE OFTEN OVERCOME USING THE UNIVERSAL LANGUAGE OF MORSE CODE.',
+  'THE END FED ANTENNA CAN BE FED WITH A MATCHING NETWORK. THIS ALLOWS IT TO WORK ON MULTIPLE BANDS WITH A SINGLE PIECE OF WIRE.',
+  'I ENJOY BUILDING ANTENNAS IN MY SHOP DURING THE WINTER. HOMEMADE ANTENNAS OFTEN PERFORM AS WELL AS COMMERCIAL ONES AT A FRACTION OF THE COST.',
+  'THE DOUBLE BAZOOKA ANTENNA IS A POPULAR TVI FREE DESIGN. ITS BROADBAND CHARACTERISTICS MAKE IT SUITABLE FOR MULTIPLE BANDS WITHOUT A TUNER.',
+  'CW IS THE ORIGINAL DIGITAL MODE. EACH ELEMENT OF THE CODE IS EITHER A MARK OR A SPACE MAKING IT PERFECT FOR COMPUTER DECODING.',
+  'THE BEVERAGE ANTENNA IS EXCELLENT FOR RECEIVING LOW FREQUENCY SIGNALS. ITS UNIDIRECTIONAL PATTERN HELPS REDUCE LOCAL NOISE AND INTERFERENCE.',
+  'I OFTEN LISTEN TO DX STATIONS ON FORTY METERS DURING THE NIGHT. THE BAND COMES ALIVE AFTER SUNSET WITH SIGNALS FROM ALL DIRECTIONS.',
+  'AMATEUR RADIO TEaches VALUABLE SKILLS IN ELECTRONICS AND COMMUNICATIONS. THESE SKILLS CAN BE USEFUL IN MANY PROFESSIONS AND HOBBIES.',
+  'THE LOOP ANTENNA IS DIRECTIONAL AND QUIET. IT IS POPULAR FOR RECEIVING BROADCAST AND AMATEUR SIGNALS WHERE SPACE IS LIMITED.',
+  'I PREFER LOW BATTERY VOLTAGE FOR PORTABLE QRP OPERATIONS. LITHIUM CELLS PROVIDE HIGH ENERGY DENSITY AND LIGHT WEIGHT FOR SOTA ACTIVATIONS.',
+  'THE G5RV ANTENNA IS A MULTIBAND DIPOL THAT IS EASY TO BUILD. IT HAS BEEN A POPULAR CHOICE FOR HAMS WITH LIMITED SPACE FOR SEVERAL DECADES.',
+  'DIGITAL MODES LIKE PSK31 AND RTTY ARE FUN FOR DEBITING TEXT. COMPUTER SOUND CARD INTERFACES MAKE SETTING UP THESE MODES RELATIVELY SIMPLE.',
+  'I ENJOY CHASING DXCC AWARD ON MIXED MODES. WORKING ONE HUNDRED COUNTRIES IS AN ACHIEVEMENT THAT TAKES MANY YEARS OF ACTIVITY.',
+  'THE RANDOM WIRE ANTENNA IS THE SIMPLEST POSSIBLE DESIGN. ANY LENGTH OF WIRE WITH A TUNER CAN PROVIDE EFFECTIVE RADIO COMMUNICATIONS.',
+  'CW IS THE MOST POWER EFFICIENT MODE FOR AMATEUR RADIO. A FIVE WATT CW SIGNAL CAN TRAVEL AS FAR AS A FIFTY WATT SSB SIGNAL UNDER GOOD CONDITIONS.',
+  'I SOMETIMES OPERATE QRPP WITH LESS THAN ONE WATT. THE CHALLENGE OF WORKING DX WITH MICROPOWER IS EXCITING FOR EXPERIMENTAL HAMS.',
+  'THE BUFFER AMPLIFIER IS AN IMPORTANT STAGE IN A RECEIVER. IT ISOLATES THE RF AMPLIFIER FROM THE MIXER AND IMPROVES RECEIVER PERFORMANCE.',
+  'I OFTEN USE A HEADPHONE AMPLIFIER FOR CW RECEIVING. A GOOD AMPLIFIER MAKES WEAK SIGNALS EASIER TO COPY IN NOISY ENVIRONMENTS.',
+  'THE CRYSTAL OSCILLATOR PROVIDES STABLE FREQUENCY REFERENCE. ITS ACCURACY IS IMPORTANT FOR TRANSMITTERS AND RECEIVERS ALIKE.',
+  'AMATEUR RADIO PROVIDES HOURS OF ENTERTAINMENT AND EDUCATION. THE HOBBY HAS SOMETHING FOR EVERYONE FROM BEGINNERS TO ADVANCED BUILDERS.',
+  'THE RF CHOKE PREVENTS RF FROM TRAVELING DOWN THE POWER CORD. IT IS AN IMPORTANT COMPONENT IN ANY RADIO STATION TO PREVENT INTERFERENCE.',
+  'I ENJOY CONTESTING ON WEEKENDS WHEN TIME PERMITS. THE EXCITEMENT OF WORKING MANY STATIONS IN A SHORT PERIOD IS THRILLING.',
+  'THE BALUN MATCHES BALANCED ANTENNA TO UNBALANCED FEED LINE. A GOOD BALUN IMPROVES ANTENNA EFFICIENCY AND REDUCES COMMON MODE CURRENT.',
+  'I OFTEN USE A SIGNAL GENERATOR FOR ALIGNING RECEIVERS. ACCURATE TEST EQUIPMENT IS ESSENTIAL FOR PROPER RADIO MAINTENANCE AND REPAIR.',
+  'THE NOISE BLANKER IS USEFUL FOR REDUCING MANMADE INTERFERENCE. IT CAN MAKE WEAK SIGNALS MORE READILY COPIABLE IN URBAN ENVIRONMENTS.',
+  'I LIKE TO MONITOR BEACONS ON THE BANDS BEFORE OPERATING. BEACON SIGNALS HELP DETERMINE BAND CONDITIONS AND PROPAGATIONPaths.',
+  'THE ANTENNA ANALYZER IS A VALUABLE TOOL FOR EVERY HAM. IT ALLOWS YOU TO CHECK ANTENNA MATCHING AND IDENTIFY PROBLEMS QUICKLY.',
+  'CW FILTER BANDWIDTH SHOULD BE MATCHED TO THE KEYING SPEED. NARROWER FILTERS REJECT MORE NOISE BUT CAN CAUSE SIDETONE DISTORTION AT HIGH SPEEDS.',
+  'I ENJOY BUILDING A SIMPLE CW TRANSMITTER FROM SCRATCH. LEARNING HOW EACH STAGE WORKS GIVES GREATER APPRECIATION FOR THE TECHNOLOGY.',
+  'THE AGC CIRCUIT CONTROLS RECEIVER GAIN AUTOMATICALLY. PROPER AGC ACTION KEEPS THE AUDIO LEVEL CONSTANT DESPITE SIGNAL STRENGTH VARIATIONS.',
+  'I SOMETIMES USE A PRESELECTOR TO IMPROVE RECEIVER PERFORMANCE. IT REDUCES STRONG OUT OF BAND SIGNALS FROM CAUSING INTERMODULATION.',
+  'THE product DETECTOR IS USED IN SINGLE SIDEBAND RECEIVERS. IT ALLOWS COHERENT DEMODULATION OF SSB SIGNALS FOR BETTER QUALITY.',
+  'I ENJOY OPERATING SLOW SPEED CW FOR CASUAL CONTACTS. THERE IS NO NEED TO RUSH WHEN YOU ARE RELAXING WITH A FRIEND ON THE BANDS.',
+  'THE Q SIGNAL SYSTEM WAS DEVELOPED FOR BREVITY IN CW COMMUNICATION. QRA THROUGH QZZ COVER MOST COMMON PHRASES USED BY OPERATORS.',
+  'I OFTEN ASK FOR A SIGNAL REPORT USING QSN AND QSB. THE Q CODE SYSTEM ALLOWS QUICK EXCHANGE OF INFORMATION WITHOUT WASTING TIME.',
+  'THE LETTER SPACING IN CW IS AS IMPORTANT AS THE ELEMENTS THEMSELVES. PROPER SPACING MAKES EACH CHARACTER DISTINCT AND EASY TO RECOGNIZE.',
+  'I PREFER TO SEND AT A SPEED THAT THE OTHER STATION CAN COPY EASILY. THERE IS NO POINT IN SENDING TOO FAST FOR THE CONDITIONS.',
+  'THE MORSE CODE HAS BEEN USED FOR OVER ONE HUNDRED FIFTY YEARS. ITS EFFICIENCY AND RELIABILITY HAVE STOOD THE TEST OF TIME.',
+  'I SOMETIMES PRACTICE SENDING WITHOUT LISTENING TO IMPROVE MY FIST. REGULAR PRACTICE IS THE ONLY WAY TO DEVELOP A CONSISTENT SENDING STYLE.',
+  'THE WORD SPACING IN CW IS LONGER THAN LETTER SPACING. THIS HELPS DISTINGUISH WHERE ONE WORD ENDS AND ANOTHER BEGINS.',
+  'I ENJOY WORKING STATIONS THAT USE LOW POWER LIKE MYSELF. QRP OPERATORS SHARE A BOND OF COMMON INTEREST IN EFFICIENT COMMUNICATIONS.',
+  'THE CHAR SPACE IS THE GAP BETWEEN DOTS AND DAHS WITHIN A CHARACTER. THIS SPACE MUST BE CORRECTLY TIMED FOR PROPER CHARACTER RECOGNITION.',
+  'I OFTEN USE ABBREVIATIONS TO SAVE TIME IN CW CONTACTS. ABBREVIATIONS LIKE GA BEST DX UR RST ARE UNIVERSALLY UNDERSTOOD BY HAMS.',
+  'THE INTERWORD SPACE IS SEVEN TIMES THE LENGTH OF A DOT. THIS MAKES WORDS SEPARATE AND DISTINCT FROM ONE ANOTHER IN THE CODE.',
+  'I FIND THAT REGULAR PRACTICE IMPROVES MY COPYING ABILITY QUICKLY. EVEN FIFTEEN MINUTES A DAY CAN LEAD TO SIGNIFICANT IMPROVEMENT OVER TIME.'
+];
+
+// ── Callsign generator ──
+const CALLSIGN_REGIONS = [
+  { prefix:['BA','BU','BR','BY'], digits:[1,2,3,4,5,6,7,8,9], suffixLen:3 },
+  { prefix:['JA','JR'],           digits:[1,2,3,4,5,6,7,8,9], suffixLen:3 },
+  { prefix:['VK','ZL'],           digits:[1,2,3,4,5,6,7,8,9], suffixLen:2 },
+  { prefix:['W','K','N'],          digits:[1,2,3,4,5,6,7,8,9], suffixLen:3 },
+  { prefix:['VE'],                 digits:[1,2,3,4,5,6,7,8,9], suffixLen:2 },
+  { prefix:['DL','DF','DA'],       digits:[1,2,3,4,5,6,7,8,9], suffixLen:2 },
+  { prefix:['G','M'],              digits:[],                     suffixLen:2 },
+  { prefix:['I'],                 digits:[1,2,3,4,5,6,7,8,9], suffixLen:2 },
+  { prefix:['F'],                 digits:[],                     suffixLen:2 },
+  { prefix:['UA','RA'],            digits:[],                     suffixLen:2 },
+  { prefix:['LU'],                digits:[1,2,3,4,5,6,7,8,9], suffixLen:2 },
+  { prefix:['HA'],                digits:[],                     suffixLen:2 },
+  { prefix:['OM','OK'],            digits:[],                     suffixLen:2 },
+  { prefix:['SP','SQ'],            digits:[],                     suffixLen:2 },
+  { prefix:['SM','SA'],            digits:[],                     suffixLen:2 },
+  { prefix:['LA'],                digits:[],                     suffixLen:2 },
+  { prefix:['OH'],                digits:[],                     suffixLen:2 },
+  { prefix:['PA'],                digits:[],                     suffixLen:2 },
+  { prefix:['ON'],                digits:[],                     suffixLen:2 },
+  { prefix:['ES'],                digits:[],                     suffixLen:2 },
+  { prefix:['LZ'],                digits:[1,2,3,4,5,6,7,8,9], suffixLen:2 },
+  { prefix:['YO'],                digits:[],                     suffixLen:2 },
+  { prefix:['SV'],                digits:[],                     suffixLen:2 },
+  { prefix:['LY'],                digits:[],                     suffixLen:2 },
+  { prefix:['ER'],                digits:[],                     suffixLen:2 },
+  { prefix:['UN'],                digits:[],                     suffixLen:2 },
+  { prefix:['EW'],                digits:[],                     suffixLen:2 }
+];
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function generateCallsign() {
+  const r = CALLSIGN_REGIONS[Math.floor(Math.random() * CALLSIGN_REGIONS.length)];
+  const pfx = r.prefix[Math.floor(Math.random() * r.prefix.length)];
+  const num = r.digits.length > 0 ? r.digits[Math.floor(Math.random() * r.digits.length)] : '';
+  let suf = '';
+  for (let i = 0; i < r.suffixLen; i++) suf += LETTERS[Math.floor(Math.random() * LETTERS.length)];
+  return pfx + num + suf;
+}
+
+function resolveCallsign(template) {
+  const call = generateCallsign();
+  return [
+    template[0].replace(/{CALL}/g, call).replace(/{call}/g, call.toLowerCase()),
+    template[1].replace(/{call}/g, call)
+  ];
+}
+
+// ── DOM refs ──
+const practiceArea    = document.getElementById('practice-area');
+const statsPanel      = document.getElementById('stats-panel');
+const settingsPanel   = document.getElementById('settings-panel');
+const keyBtn          = document.getElementById('key-button');
+const elemIndicator   = document.getElementById('element-indicator');
+const errorFlash      = document.getElementById('error-flash');
+const numGroupsInput  = document.getElementById('num-groups');
+const splashNumGroupsInput = document.getElementById('splash-num-groups');
+const btnRestart      = document.getElementById('btn-restart');
+const btnHome        = document.getElementById('btn-home');
+const statAccuracy    = document.getElementById('stat-accuracy');
+const statTime        = document.getElementById('stat-time');
+const statErrors      = document.getElementById('stat-errors');
+const statWpm         = document.getElementById('stat-wpm');
+const statTotal       = document.getElementById('stat-total');
+const splashScreen    = document.getElementById('splash-screen');
+
+function hideSplash() {
+  splashScreen.classList.add('hidden');
+}
+
+// ── Practice modes ──
+const MODES = ['random', 'callsign', 'qphrase', 'sentence', 'prose'];
+
+// ── Adaptive timing state ──
+let pressDurations  = [];
+let releaseGaps     = [];
+let DAH_THRESHOLD   = 120;
+let CHAR_TIMEOUT    = 400;
+const MIN_SAMPLES   = 8;
+
+function computeAdaptiveThresholds() {
+  if (pressDurations.length < MIN_SAMPLES) return;
+  const sorted = [...pressDurations].sort((a, b) => a - b);
+  const n = sorted.length;
+  let maxGap = 0, splitAt = sorted[Math.floor(n * 0.2)];
+  for (let i = Math.floor(n * 0.2); i < Math.floor(n * 0.8); i++) {
+    const gap = sorted[i + 1] - sorted[i];
+    if (gap > maxGap) { maxGap = gap; splitAt = (sorted[i] + sorted[i + 1]) / 2; }
+  }
+  DAH_THRESHOLD = Math.round(splitAt);
+  if (releaseGaps.length >= MIN_SAMPLES) {
+    const sg = [...releaseGaps].sort((a, b) => a - b);
+    CHAR_TIMEOUT = Math.round(sg[Math.floor(sg.length / 2)] * 1.5);
+  }
+}
+
+// ── Session state ──
+let groups = [], results = [];
+let cursorGroup = 0, cursorPos = 0;
+let errors = 0, startTime = null, sessionActive = false;
+let charErrored = false;
+let timerClearedOnPress = false;
+let practiceMode = 'random';
+
+// ── Key state ──
+let pressStart = null;
+let currentSequence = '';
+let charTimer = null;
+let errorFlashTimer = null;
+let lastReleaseTime = null;
+
+// ── Generate groups ──
+function generateGroups(n, mode) {
+  switch (mode) {
+    case 'callsign':
+      // Each callsign split into individual characters, each char is one unit
+      return Array.from({length: n}, () =>
+        generateCallsign().split('').map(ch => [ch])
+      );
+    case 'qphrase':
+      // Each Q phrase: one group (array with phrase string and meaning)
+      return Array.from({length: n}, () => {
+        const pair = Q_CODES[Math.floor(Math.random() * Q_CODES.length)];
+        return [pair]; // [0] = morse string, [1] = meaning
+      });
+    case 'sentence': {
+      // Keep each sentence as ONE group, like qphrase mode
+      const pool = [...CW_SENTENCE_TEMPLATES];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const selected = pool.slice(0, n).map(t => resolveCallsign(t));
+      // [text, meaning] for each sentence, kept as one group
+      return selected.map(t => [t]);
+    }
+    case 'prose': {
+      // Full passage, each WORD is one group
+      // Word spacing is shown via gap between groups (no space cells)
+      const passage = PROSE_PASSAGES[Math.floor(Math.random() * PROSE_PASSAGES.length)];
+      const words = passage.split(' ');
+      return words.map(word => word.split('').map(ch => [ch]));
+    }
+    default:
+      return Array.from({length: n}, () =>
+        Array.from({length: GROUP_SIZE}, () =>
+          CHARS[Math.floor(Math.random() * CHARS.length)]
+        )
+      );
+  }
+}
+
+// ── Start session ──
+function startSession(mode) {
+  computeAdaptiveThresholds();
+  practiceMode = mode;
+  const n = Math.max(1, parseInt(numGroupsInput.value) || 5);
+  groups  = generateGroups(n, practiceMode);
+
+  // Initialize results - for sentence mode, one result per sentence
+  if (practiceMode === 'sentence') {
+    results = groups.map(g => {
+      const phrase = g[0][0]; // [phrase, meaning]
+      return Array(phrase.length).fill('pending');
+    });
+  } else if (practiceMode === 'qphrase') {
+    results = groups.map(g => {
+      const phrase = g[0][0];
+      return Array(phrase.length).fill('pending');
+    });
+  } else {
+    results = groups.map(g => g.map(() => 'pending'));
+  }
+
+  cursorGroup = 0; cursorPos = 0;
+  errors = 0; startTime = Date.now();
+  sessionActive = true;
+  currentSequence = '';
+  charErrored = false;
+  timerClearedOnPress = false;
+  lastReleaseTime = null;
+  clearTimeout(charTimer);
+  elemIndicator.textContent = '';
+  errorFlash.textContent = '';
+
+  settingsPanel.style.display = 'none';
+  statsPanel.style.display = 'none';
+  practiceArea.style.display = 'flex';
+  keyBtn.classList.remove('ready-key');
+  keyBtn.classList.add('disabled-key');
+  keyBtn.textContent = '按此键拍发 / 空格键';
+
+  renderGroups();
+  updateCursor();
+}
+
+// ── End session ──
+function endSession() {
+  sessionActive = false;
+  clearTimeout(charTimer);
+  keyBtn.classList.remove('active-session', 'pressed', 'disabled-key');
+  keyBtn.classList.add('ready-key');
+  keyBtn.textContent = '鼠标点击/空格 重新开始';
+
+  let total = 0;
+  for (const grp of groups) {
+    for (const unit of grp) {
+      const s = typeof unit === 'string' ? unit : unit[0];
+      total += s.replace(/\s/g, '').length;
+    }
+  }
+  const accuracy = (Math.max(0, total - errors) / total * 100).toFixed(1);
+  const elapsed = (Date.now() - startTime) / 1000;
+  const wpm = (total / elapsed * 60 / 5).toFixed(1);
+
+  statTotal.textContent = total + ' 个';
+  statAccuracy.textContent = accuracy + '%';
+  statTime.textContent = elapsed.toFixed(1) + ' 秒';
+  statErrors.textContent = errors + ' 次';
+  statWpm.textContent = wpm + ' WPM';
+
+  practiceArea.style.display = 'none';
+  statsPanel.style.display = 'flex';
+}
+
+// ── Render ──
+function renderGroups() {
+  practiceArea.innerHTML = '';
+
+  // Add mode title
+  const modeTitles = {
+    random: '随机字符',
+    callsign: '呼号',
+    qphrase: 'Q短语',
+    sentence: 'CW语句',
+    prose: '短文'
+  };
+  const titleDiv = document.createElement('div');
+  titleDiv.className = 'practice-mode-title';
+  titleDiv.textContent = modeTitles[practiceMode] || practiceMode;
+  practiceArea.appendChild(titleDiv);
+
+  groups.forEach((grp, gi) => {
+    const div = document.createElement('div');
+    // Check if this is a phrase mode (Q phrase) with meaning at group level
+    const hasMeaning = grp[0] && Array.isArray(grp[0]) && grp[0][1] && grp.length === 1;
+
+    if (hasMeaning) {
+      div.className = 'group row';
+    } else if (practiceMode === 'prose') {
+      div.className = 'group word-group';
+    } else {
+      div.className = 'group';
+    }
+
+    // For Q phrase mode: grp[0] = [phrase_string, meaning]
+    // For sentence mode: grp = [[char, meaning], [char], ...]
+    // For other modes: grp = [char, char, ...]
+    let meaning = '';
+    let chars = grp;
+
+    if (hasMeaning) {
+      // Q phrase mode - whole phrase is one group
+      meaning = grp[0][1];
+      chars = grp[0][0].split('').map((ch, i) => [ch, i === 0 ? meaning : '']);
+    }
+
+    // Create container for char cells
+    const charsContainer = hasMeaning ? document.createElement('div') : div;
+    if (hasMeaning) {
+      charsContainer.className = 'phrase-chars';
+    }
+
+    chars.forEach((item, ci) => {
+      const cell = document.createElement('div');
+      cell.className = 'char-cell';
+      cell.dataset.g = gi;
+      cell.dataset.i = ci;
+
+      const char = Array.isArray(item) ? item[0] : item;
+      const state = results[gi][ci];
+      const isCursorHere = (gi === cursorGroup && ci === cursorPos);
+
+      if (isCursorHere && state === 'pending') {
+        cell.innerHTML = `<span class="cursor-letter">${char}</span>`;
+      } else {
+        cell.textContent = char;
+      }
+
+      if (state === 'correct') cell.classList.add('correct');
+      else if (state === 'wrong') cell.classList.add('wrong');
+
+      charsContainer.appendChild(cell);
+    });
+
+    if (hasMeaning) {
+      div.appendChild(charsContainer);
+    }
+
+    // Add meaning below for phrase/sentence modes
+    if (meaning) {
+      const meaningDiv = document.createElement('div');
+      meaningDiv.className = 'phrase-meaning';
+      meaningDiv.textContent = meaning;
+      div.appendChild(meaningDiv);
+    }
+
+    practiceArea.appendChild(div);
+  });
+}
+
+function updateCursor() {
+  if (!sessionActive) return;
+  document.querySelectorAll('.char-cell.cursor').forEach(el => el.classList.remove('cursor'));
+  document.querySelectorAll('.cursor-letter').forEach(el => {
+    const p = el.parentNode;
+    if (p) { const t = document.createTextNode(el.textContent); p.replaceChild(t, el); }
+  });
+
+  const cell = practiceArea.querySelector(
+    `[data-g="${cursorGroup}"][data-i="${cursorPos}"]`
+  );
+  if (!cell) return;
+  cell.classList.add('cursor');
+
+  // Check if cursor is outside visible area of practice-area
+  const rect = cell.getBoundingClientRect();
+  const areaRect = practiceArea.getBoundingClientRect();
+
+  // Cursor is below visible area
+  if (rect.top > areaRect.bottom - 10) {
+    // Scroll down by one viewport minus a small offset to show next line at top
+    practiceArea.scrollTop += (areaRect.bottom - areaRect.top) * 0.8;
+  }
+  // Cursor is above visible area
+  else if (rect.bottom < areaRect.top + 10) {
+    // Scroll up by one viewport
+    practiceArea.scrollTop -= (areaRect.bottom - areaRect.top) * 0.8;
+  }
+  // Cursor is in view but near edges - use scrollIntoView for fine-tuning
+  else {
+    cell.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+// ── Decode ──
+function decodeCurrentChar() {
+  if (!currentSequence || !sessionActive) return;
+  const decoded = MORSE_REVERSE[currentSequence] || null;
+
+  let char, expected, phraseLen;
+
+  // Phrase/sentence mode: groups[cursorGroup] = [[phrase_string, meaning]]
+  // cursorPos is character index within the phrase
+  if (practiceMode === 'qphrase') {
+    const phraseData = groups[cursorGroup][0]; // [phrase, meaning]
+    const phrase = phraseData[0];
+    phraseLen = phrase.length;
+    char = phrase[cursorPos];
+    expected = char;
+
+    // Space auto-skip
+    if (char === ' ') {
+      results[cursorGroup][cursorPos] = 'correct';
+      currentSequence = '';
+      elemIndicator.textContent = '';
+      charErrored = false;
+      timerClearedOnPress = false;
+      cursorPos++;
+      if (cursorPos >= phraseLen) {
+        cursorPos = 0;
+        cursorGroup++;
+      }
+      if (cursorGroup >= groups.length) {
+        endSession();
+      }
+      renderGroups();
+      updateCursor();
+      return;
+    }
+  } else if (practiceMode === 'sentence') {
+    // sentence mode now same structure as qphrase: groups[cursorGroup] = [[phrase, meaning]]
+    const phraseData = groups[cursorGroup][0];
+    const phrase = phraseData[0];
+    phraseLen = phrase.length;
+    char = phrase[cursorPos];
+    expected = char;
+
+    if (char === ' ') {
+      results[cursorGroup][cursorPos] = 'correct';
+      currentSequence = '';
+      elemIndicator.textContent = '';
+      charErrored = false;
+      timerClearedOnPress = false;
+      cursorPos++;
+      if (cursorPos >= phraseLen) {
+        cursorPos = 0;
+        cursorGroup++;
+      }
+      if (cursorGroup >= groups.length) {
+        endSession();
+      }
+      renderGroups();
+      updateCursor();
+      return;
+    }
+  } else {
+    // Other modes: random, callsign, prose
+    const unit = groups[cursorGroup][cursorPos];
+    char = Array.isArray(unit) ? unit[0] : unit;
+    expected = char;
+
+    // Space auto-skip (for prose)
+    if (char === ' ') {
+      results[cursorGroup][cursorPos] = 'correct';
+      currentSequence = '';
+      elemIndicator.textContent = '';
+      charErrored = false;
+      timerClearedOnPress = false;
+      cursorPos++;
+      if (cursorPos >= groups[cursorGroup].length) {
+        cursorPos = 0;
+        cursorGroup++;
+      }
+      if (cursorGroup >= groups.length) {
+        endSession();
+      }
+      renderGroups();
+      updateCursor();
+      return;
+    }
+  }
+
+  if (decoded === expected) {
+    // Correct!
+    if (!charErrored) results[cursorGroup][cursorPos] = 'correct';
+    currentSequence = '';
+    elemIndicator.textContent = '';
+    charErrored = false;
+    timerClearedOnPress = false;
+    beep(880, 0.15);
+
+    // Move to next character
+    cursorPos++;
+    if (practiceMode === 'qphrase') {
+      phraseLen = groups[cursorGroup][0][0].length;
+      if (cursorPos >= phraseLen) {
+        cursorPos = 0;
+        cursorGroup++;
+      }
+    } else if (practiceMode === 'sentence') {
+      phraseLen = groups[cursorGroup][0][0].length;
+      if (cursorPos >= phraseLen) {
+        cursorPos = 0;
+        cursorGroup++;
+      }
+    } else {
+      if (cursorPos >= groups[cursorGroup].length) {
+        cursorPos = 0;
+        cursorGroup++;
+      }
+    }
+    if (cursorGroup >= groups.length) {
+      endSession();
+    }
+  } else if (!timerClearedOnPress) {
+    // Wrong - stay on same character until correct
+    errors++;
+    charErrored = true;
+    results[cursorGroup][cursorPos] = 'wrong';
+    currentSequence = '';
+    elemIndicator.textContent = '';
+    timerClearedOnPress = false;
+    beep(220, 0.3);
+    showError(decoded ? decoded : '?');
+  }
+
+  renderGroups();
+  updateCursor();
+}
+
+function showError(decoded) {
+  clearTimeout(errorFlashTimer);
+  errorFlash.textContent = decoded ? `✗ 输入: ${decoded}` : '✗ 无效序列';
+  errorFlashTimer = setTimeout(() => { errorFlash.textContent = ''; }, 1200);
+}
+
+// ── Key handling ──
+function onPressStart(e) {
+  if (!sessionActive) {
+    // Random mode start
+    hideSplash();
+    const randomMode = MODES[Math.floor(Math.random() * MODES.length)];
+    startSession(randomMode);
+    return;
+  }
+  if (pressStart !== null) return;
+  e.preventDefault();
+  if (charTimer) timerClearedOnPress = true;
+  pressStart = Date.now();
+  keyBtn.classList.add('pressed');
+  if (e.pointerId !== undefined) keyBtn.setPointerCapture(e.pointerId);
+  startTone();
+}
+
+function onPressEnd(e) {
+  if (!sessionActive || pressStart === null) return;
+  e.preventDefault();
+  const duration = Date.now() - pressStart;
+  pressStart = null;
+  keyBtn.classList.remove('pressed');
+  stopTone();
+
+  if (duration < 30) return;
+
+  pressDurations.push(duration);
+
+  const element = duration < DAH_THRESHOLD ? '.' : '-';
+  currentSequence += element;
+  elemIndicator.textContent = currentSequence.split('').join(' ');
+
+  if (currentSequence.length >= 5) {
+    clearTimeout(charTimer);
+    timerClearedOnPress = false;
+    charTimer = setTimeout(decodeCurrentChar, CHAR_TIMEOUT);
+    return;
+  }
+
+  clearTimeout(charTimer);
+  timerClearedOnPress = false;
+  charTimer = setTimeout(decodeCurrentChar, CHAR_TIMEOUT);
+}
+
+keyBtn.addEventListener('pointerdown', e => {
+  if (sessionActive && lastReleaseTime !== null) {
+    const gap = Date.now() - lastReleaseTime;
+    if (gap > 30 && gap < 3000) releaseGaps.push(gap);
+    lastReleaseTime = null;
+  }
+  onPressStart(e);
+});
+
+keyBtn.addEventListener('pointerup', e => {
+  if (!sessionActive || pressStart === null) return;
+  lastReleaseTime = Date.now();
+  onPressEnd(e);
+});
+
+keyBtn.addEventListener('pointercancel', e => {
+  if (pressStart !== null) {
+    pressStart = null;
+    keyBtn.classList.remove('pressed');
+    stopTone();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !e.repeat) {
+    e.preventDefault();
+    if (sessionActive && lastReleaseTime !== null) {
+      const gap = Date.now() - lastReleaseTime;
+      if (gap > 30 && gap < 3000) releaseGaps.push(gap);
+      lastReleaseTime = null;
+    }
+    onPressStart(e);
+  }
+});
+
+document.addEventListener('keyup', e => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (!sessionActive || pressStart === null) return;
+    lastReleaseTime = Date.now();
+    onPressEnd(e);
+  }
+});
+
+window.addEventListener('blur', () => {
+  if (pressStart !== null) {
+    pressStart = null;
+    keyBtn.classList.remove('pressed');
+    stopTone();
+  }
+});
+
+btnRestart.addEventListener('click', () => {
+  const randomMode = MODES[Math.floor(Math.random() * MODES.length)];
+  startSession(randomMode);
+});
+
+btnHome.addEventListener('click', () => {
+  practiceArea.style.display = 'none';
+  statsPanel.style.display = 'none';
+  settingsPanel.style.display = 'flex';
+  splashScreen.classList.remove('hidden');
+});
+
+// Mode button click handlers
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    hideSplash();
+    const mode = btn.dataset.mode;
+    startSession(mode);
+  });
+});
+
+// Splash mode button click handlers
+document.querySelectorAll('.splash-mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    hideSplash();
+    const mode = btn.dataset.mode;
+    startSession(mode);
+  });
+});
+
+// Sync num-groups inputs
+numGroupsInput.addEventListener('input', () => {
+  splashNumGroupsInput.value = numGroupsInput.value;
+});
+splashNumGroupsInput.addEventListener('input', () => {
+  numGroupsInput.value = splashNumGroupsInput.value;
+});
+
+// Keyboard 1-5 to select mode
+document.addEventListener('keydown', e => {
+  if (!sessionActive && !e.repeat) {
+    const num = parseInt(e.key);
+    if (num >= 1 && num <= 5) {
+      e.preventDefault();
+      hideSplash();
+      startSession(MODES[num - 1]);
+    }
+  }
+});
+</script>
+</body>
+</html>
