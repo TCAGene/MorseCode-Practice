@@ -1395,7 +1395,11 @@ function renderGroups() {
       const state = results[gi][ci];
       const isCursorHere = (gi === cursorGroup && ci === cursorPos);
 
-      if (isCursorHere && state === 'pending') {
+      if (char === ' ' && practiceMode === 'sentence') {
+        // Spaces in sentence mode: show but hide all styling
+        cell.innerHTML = '&nbsp;';
+        cell.style.borderBottomWidth = '0';
+      } else if (isCursorHere && state === 'pending') {
         cell.innerHTML = `<span class="cursor-letter">${char}</span>`;
       } else {
         cell.textContent = char;
@@ -1425,6 +1429,26 @@ function renderGroups() {
 
 function updateCursor() {
   if (!sessionActive) return;
+
+  // Auto-skip spaces in sentence mode without requiring input
+  if (practiceMode === 'sentence') {
+    const phraseData = groups[cursorGroup][0];
+    const phrase = phraseData[0];
+    while (phrase[cursorPos] === ' ') {
+      results[cursorGroup][cursorPos] = 'correct';
+      cursorPos++;
+      if (cursorPos >= phrase.length) {
+        cursorPos = 0;
+        cursorGroup++;
+        if (cursorGroup >= groups.length) {
+          endSession();
+          return;
+        }
+      }
+    }
+    renderGroups();
+  }
+
   document.querySelectorAll('.char-cell.cursor').forEach(el => el.classList.remove('cursor'));
   document.querySelectorAll('.cursor-letter').forEach(el => {
     const p = el.parentNode;
